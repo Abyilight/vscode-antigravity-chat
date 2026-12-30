@@ -1,0 +1,71 @@
+{
+  "name": "antigravity-harness",
+  "displayName": "Antigravity for VS Code Chat (local bridge)",
+  "description": "Run Google Antigravity CLI through ACP in the VS Code Chat harness picker. Unofficial local extension.",
+  "publisher": "local-bridge",
+  "version": "0.4.1",
+  "engines": {
+    "vscode": "^1.151.0"
+  },
+  "main": "./extension.js",
+  "extensionKind": [
+    "ui"
+  ],
+  "enabledApiProposals": [
+    "chatSessionsProvider",
+    "chatParticipantAdditions",
+    "chatContextProvider"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "chatContext": [
+      {"id":"sessions","displayName":"Antigravity Sessions","icon":"$(rocket)"}
+    ],
+    "commands": [
+      {"command":"localAntigravity.refreshModels", "title":"Antigravity Chat: Refresh Models"},
+      {"command":"localAntigravity.usage", "title":"Antigravity Chat: View Usage"},
+      {"command":"localAntigravity.catalog", "title":"Antigravity Chat: Models and Plan"},
+      {"command":"localAntigravity.connections", "title":"Antigravity Chat: Remote Connections"}
+    ],
+    "languageModelChatProviders": [
+      {"vendor":"local-antigravity-acp", "displayName":"Antigravity", "icon":"$(rocket)"}
+    ],
+    "chatSessions": [
+      {
+        "type": "antigravity-acp",
+        "name": "Antigravity",
+        "displayName": "Antigravity",
+        "description": "Google Antigravity CLI via ACP · local bridge",
+        "icon": "$(rocket)",
+        "canDelegate": true,
+        "customAgentTarget": "antigravity",
+        "useRequestToPopulateBuiltInPickers": true,
+        "requiresCustomModels": true,
+        "requiresCopilotSignIn": false,
+        "welcomeTitle": "Antigravity",
+        "welcomeMessage": "Choose a Gemini model and thinking level. The dashboard shows available models, plan and usage.",
+        "inputPlaceholder": "Chat with Antigravity",
+        "capabilities": {
+          "supportsFileAttachments": true,
+          "supportsToolAttachments": false,
+          "supportsMCPAttachments": false,
+          "supportsImageAttachments": true,
+          "supportsSearchResultAttachments": true,
+          "supportsInstructionAttachments": true,
+          "supportsSourceControlAttachments": false,
+          "supportsProblemAttachments": true,
+          "supportsSymbolAttachments": true,
+          "supportsPromptAttachments": true
+        }
+      }
+    ]
+  }
+}
+

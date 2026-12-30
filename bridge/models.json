@@ -1,0 +1,50 @@
+[
+  {
+    "id": "gemini-helium",
+    "name": "Gemini Helium",
+    "levels": [
+      {
+        "value": "low",
+        "name": "Low"
+      },
+      {
+        "value": "medium",
+        "name": "Medium"
+      },
+      {
+        "value": "high",
+        "name": "High"
+      },
+      {
+        "value": "xhigh",
+        "name": "Extra"
+      }
+    ],
+    "defaultLevel": "high",
+    "context": 1048576
+  },
+  {
+    "id": "gemini-4-hydrogen",
+    "name": "Gemini Hydrogen",
+    "levels": [
+      {
+        "value": "low",
+        "name": "Low"
+      },
+      {
+        "value": "medium",
+        "name": "Medium"
+      },
+      {
+        "value": "high",
+        "name": "High"
+      },
+      {
+        "value": "xhigh",
+        "name": "Extra"
+      }
+    ],
+    "defaultLevel": "high",
+    "context": 1048576
+  }
+]
