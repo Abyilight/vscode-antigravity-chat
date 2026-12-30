@@ -1,0 +1,14 @@
+Install and verify Antigravity for VS Code Chat 0.4.1, an unofficial extension, on my local Windows PC. Perform the steps you can. If you have no local access, tell me. Do not install in a cloud environment, WSL or a remote host.
+
+VSIX https://github.com/Abyilight/vscode-antigravity-chat/releases/download/v0.4.1/antigravity-harness-0.4.1.vsix
+SHA-256 f2d8cbaea9b5a0c67d927be14e1f6fca30e50b714a5e85b038b8258d81f9744e
+Extension ID local-bridge.antigravity-harness
+
+1. Locate my VS Code Stable desktop installation, code.cmd and active profile, including custom paths. Check for VS Code 1.x at least 1.151.0. Skip reinstalling this version and never downgrade a newer version.
+2. Check %USERPROFILE%\.gemini\bin\agy.exe. If missing, use Google's official Windows CLI guide to install it and verify the path. Run agy --version and agy login --status. Let me handle any Google sign-in. Never request or display credentials. Continue independent steps while sign-in is pending.
+3. If installation is needed, download the VSIX above to a temporary folder. Verify it with Get-FileHash -Algorithm SHA256. Stop on mismatch. Run the detected code.cmd with --install-extension "<absolute VSIX path>" and check the exit code.
+4. Locate the matching argv.json (usually %USERPROFILE%\.vscode\argv.json). Back it up before editing. Preserve JSONC comments and other settings. Add just the extension ID above to the enable-proposed-api array once, creating it if missing. Do not use wildcards, patch VS Code or enable Turbo.
+5. Confirm the ID and version with --list-extensions --show-versions and re-read argv.json. Protect unsaved work and ask before fully quitting and reopening VS Code if required. If restarting would interrupt your own session, give me manual restart instructions.
+6. If you have UI access, start a new Chat in a trusted local folder and verify Antigravity, available models and Request Review. Do not send project data. Report installation, configuration, sign-in, restart and UI verification separately. Include the backup path, pending actions and any checks you could not perform.
+
+Google CLI guide https://antigravity.google/docs/getting-started/?app=antigravity&tab=cli

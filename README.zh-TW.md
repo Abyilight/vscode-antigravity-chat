@@ -4,6 +4,34 @@
 
 這個非官方擴充套件透過 ACP 連接本機的 Google Antigravity CLI。安裝後，在 VS Code 內建 Chat 下方點目前的代理名稱，就能選擇 **Antigravity**。
 
+## 交給 AI Agent 安裝
+
+將下面整段複製給能在這台 Windows 電腦執行命令、讀寫檔案的 Agent。Google 登入由你本人完成。
+
+[複製中文提示詞](INSTALL-AGENT.zh-TW.txt) · [English prompt](INSTALL-AGENT.txt)
+
+<details>
+<summary>展開後按程式碼區右上角的複製按鈕</summary>
+
+```text
+請在我目前的 Windows 電腦上實際安裝並驗證 Antigravity for VS Code Chat 0.4.1（非官方擴充），直接執行可完成的步驟。若你無法操作本機，請明確告知，勿安裝到雲端、WSL 或遠端主機。
+
+安裝包 https://github.com/Abyilight/vscode-antigravity-chat/releases/download/v0.4.1/antigravity-harness-0.4.1.vsix
+SHA-256 f2d8cbaea9b5a0c67d927be14e1f6fca30e50b714a5e85b038b8258d81f9744e
+擴充 ID local-bridge.antigravity-harness
+
+1. 找出我使用的 VS Code 桌面正式版、code.cmd 和使用者設定檔，支援自訂安裝路徑。確認版本為 1.151.0 以上的 1.x。檢查已裝版本，同版跳過安裝，較新版不要降級。
+2. 檢查 %USERPROFILE%\.gemini\bin\agy.exe。若缺少，依 Google 官方 Windows CLI 指南安裝並核對路徑。執行 agy --version 和 agy login --status。需要登入時讓我親自完成 Google 登入，不要索取或輸出憑證。可以先完成其餘步驟。
+3. 如需安裝，將上述 VSIX 下載到臨時目錄，用 Get-FileHash -Algorithm SHA256 核對。核對失敗就停止，勿安裝。用找到的 code.cmd 執行 --install-extension "<VSIX 完整路徑>"，檢查退出碼。
+4. 找到該 VS Code 的 argv.json（通常是 %USERPROFILE%\.vscode\argv.json）。變更前先備份，保留 JSONC 註解及其他設定。在 enable-proposed-api 陣列僅追加上述擴充 ID 一次，缺少時建立。勿使用萬用字元、修改 VS Code 程式檔或開啟 Turbo。
+5. 用 --list-extensions --show-versions 核對 ID 和版本，重新讀取 argv.json 驗證。若需重啟，保護未儲存工作，先取得同意再完整退出並重開 VS Code。若重啟會中斷你自己，告訴我手動重啟的步驟。
+6. 可操作介面時，在受信任的本機資料夾開新 Chat，確認代理選單中有 Antigravity、可用模型及 Request Review。不要傳送專案資料。最後分別回報安裝、設定、登入、重啟和介面驗證結果，列出備份路徑及待辦，未驗證的項目請註明。
+
+Google CLI 指南 https://antigravity.google/docs/getting-started/?app=antigravity&tab=cli
+```
+
+</details>
+
 ![VS Code Chat 下方的代理選單，Antigravity 在 Local 下方](docs/images/harness.png)
 
 *以下為較早版本的實際操作截圖。0.4.1 的模型頁籤已改名為 Antigravity，模式和權限選項的順序與說明文字略有調整。*
