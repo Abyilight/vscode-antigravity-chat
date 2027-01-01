@@ -1,9 +1,10 @@
 {
   "name": "antigravity-harness",
   "displayName": "Antigravity for VS Code Chat (local bridge)",
-  "description": "Run Google Antigravity CLI through ACP in the VS Code Chat harness picker. Unofficial local extension.",
+  "description": "Use Google Antigravity CLI in VS Code Chat and the standalone Agents window. Unofficial local extension.",
   "publisher": "local-bridge",
-  "version": "0.6.0",
+  "version": "0.7.0",
+  "activationEvents": ["onStartupFinished"],
   "engines": {
     "vscode": "^1.151.0"
   },
@@ -14,9 +15,11 @@
   "enabledApiProposals": [
     "chatSessionsProvider",
     "chatParticipantAdditions",
-    "chatContextProvider"
+    "chatContextProvider",
+    "remoteAgentHost"
   ],
   "capabilities": {
+    "agentsWindow": {"supported": true},
     "untrustedWorkspaces": {
       "supported": false
     },
@@ -37,6 +40,11 @@
       {"command":"localAntigravity.connections", "title":"Antigravity Chat: Remote Connections"}
     ],
     "menus": {
+      "commandPalette": [
+        {"command":"localAntigravity.catalog","when":"!isSessionsWindow"},
+        {"command":"localAntigravity.connections","when":"!isSessionsWindow"},
+        {"command":"localAntigravity.usage","when":"!isSessionsWindow"}
+      ],
       "chat/input/status": [
         {"command":"localAntigravity.plans", "when":"chatModelId =~ /^antigravity-plan-/", "group":"navigation@1"}
       ]

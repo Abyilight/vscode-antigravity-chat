@@ -20,10 +20,20 @@ async function ask({toolCall:tool}) {
     {modal:true,detail},'Allow once')==='Allow once';
 }
 
-function activate(ctx) {
+async function activate(ctx) {
   const output=vscode.window.createOutputChannel('Antigravity · Chat bridge',{log:true});
   ctx.subscriptions.push(output);
   const log=text=>output.info(text);
+  const commands=await vscode.commands.getCommands(true);
+  // The editor also has a harness picker. These commands are specific to
+  // the standalone Agents window in VS Code 1.151.
+  const agents=['sessions.copyAgentHostSessionLink','sessions.showSessionsPicker','sessions.openInVSCode']
+    .some(id=>commands.includes(id));
+  log('Window: '+(agents?'Agents':'editor')+'; trusted='+vscode.workspace.isTrusted+'; host API='+typeof vscode.chat.registerRemoteAgentHost);
+  if(agents){
+    await require('./agents').register(vscode,ctx,log,ask);
+    return;
+  }
   const {chat,workspace,Uri,ChatSessionStatus:Status}=vscode;
   const icon=id=>new vscode.ThemeIcon(id);
   const dashboard=require('./dashboard');

@@ -1,12 +1,24 @@
 # Antigravity for VS Code Chat
 
-這個非官方本機擴充以 Google Antigravity CLI 的 ACP 連線，在 VS Code 內建 Chat 提供 Antigravity。測試環境為 Windows、VS Code 1.151.1、Antigravity CLI 1.6.7。VS Code 的 chatSessionsProvider、chatParticipantAdditions、chatContextProvider 仍屬實驗性 API，更新後可能需要調整。
+這個非官方本機擴充透過 Google Antigravity CLI 的 ACP 連線，在 VS Code 內建 Chat 和獨立的 Agents 視窗提供 Antigravity。測試環境為 Windows、VS Code 1.151.1、Antigravity CLI 1.6.7。VS Code 的 chatSessionsProvider、chatParticipantAdditions、chatContextProvider 和 remoteAgentHost 仍屬實驗性 API，更新後可能需要調整。
+
+## 在 Open in Agents 裡使用
+
+1. 按 VS Code 頂部的 **Open in Agents**，再按 **New Session**。
+2. 點輸入框左上角的 **This Computer**，選 **Antigravity (Local)**。初次載入請等幾秒，連線狀態會顯示 Connected。
+3. 中間的工作區選 **Chat**。右邊會自動顯示 **Antigravity**，因為這個環境只有一個代理。點右下的 Gemini 名稱就能選模型，旁邊能調整思考強度。左側 **Chats** 可重開對話。
+
+這個環境只提供無工作區的對話，使用獨立的空白目錄。沒有掛載編輯器開著的專案，也沒有開放終端機或檔案服務。要讓 Antigravity 直接處理已開啟專案，請使用編輯器的 Chat → Antigravity。兩個介面的歷史分開管理。原有的 This Computer 保留 Copilot、Claude、Codex。
+
+擴充套件使用 [VS Code 的 remoteAgentHost 介面](https://github.com/microsoft/vscode/blob/main/src/vscode-dts/vscode.proposed.remoteAgentHost.d.ts) 註冊獨立環境，無須改動 VS Code 安裝檔。Agents 視窗開啟期間，服務只監聽 127.0.0.1，連線憑證每次啟動重建。送出的文字和圖片依 Google CLI 的登入與服務設定處理。本機保存最近 100 筆對話的識別碼、標題、時間及模型，重新開啟時由 CLI 載入內容。使用 CLI 預設的權限模式。關閉視窗會中斷這個環境尚未完成的回覆。
+
+如果剛更新後選單沒有出現，請等進行中的工作結束，在 **Agents 視窗** 重新載入。另請確認此擴充有啟用、VS Code 允許此擴充使用提案 API，且 chat.remoteAgentHostsEnabled 已啟用。重新選 This Computer 可回到原來的環境。
 
 ## 直接查看付費模型
 
 點聊天輸入框下方的模型名稱，在 **Antigravity** 分頁就能看到可用模型和帶鎖的 **Paid plan** 項目。點付費列右邊的 **›** 可看適用方案和 Google 連結，按 Esc 保留原選擇。直接點整列會切到預覽，按傳送只會在本機顯示提示。點 **Choose an available model** 再切回可用模型。
 
-v0.6.0 參照 [Google 方案表](https://antigravity.google/docs/models/) 和 Antigravity 桌面版列出 Gemini Carbon、Gemini Neon、Claude Opus 5.5 與 Claude Sonnet 5.5。Google AI Pro 的兩款 Claude 需要正式付費訂閱。CLI 只回傳目前帳號可用的模型，預覽清單隨擴充套件版本更新。
+付費預覽參照 [Google 方案表](https://antigravity.google/docs/models/) 和 Antigravity 桌面版列出 Gemini Carbon、Gemini Neon、Claude Opus 5.5 與 Claude Sonnet 5.5。Google AI Pro 的兩款 Claude 需要正式付費訂閱。CLI 只回傳目前帳號可用的模型，預覽清單隨擴充套件版本更新。
 
 升級後選 **Models & Usage → Refresh Models**。CLI 確認可用的項目會替換同名預覽，提供實際支援的選項。請選擇已解鎖的模型再傳送。
 
@@ -16,7 +28,7 @@ v0.6.0 參照 [Google 方案表](https://antigravity.google/docs/models/) 和 An
 2. 按彈出選單頂端 **Antigravity 右側的「＋」**，開啟 VS Code 的 Language Models。
 3. 按 **Add Models** 選擇供應商。新增的模型由 VS Code 管理，能否用於 Antigravity 對話取決於 Google CLI 實際提供的模型。若 Google 方案已變更，可從 Models & Usage 選 Refresh Models。
 
-v0.6.0 沿用原有的聊天記錄。升級後請重新載入視窗，再選一次 Antigravity。如果原本開著的對話沒有更新，請從 Sessions 重新開啟。模型與思考強度可能需要重選。
+v0.7.0 沿用原有的聊天記錄。升級後請重新載入視窗，再選一次 Antigravity。如果原本開著的對話沒有更新，請從 Sessions 重新開啟。模型與思考強度可能需要重選。
 
 VS Code 1.151.1 依對話類型控制這顆按鈕。此版使用不含主機位址的 `remote-antigravity.acp` 對話識別碼，仍在本機執行 agy.exe，不會建立遠端主機連線。這項相容做法依賴 VS Code 目前的內部行為。若其他版本未顯示「＋」，按 Ctrl+Shift+P 執行 **Antigravity Chat: Add Models...** 也能開啟同一頁。
 

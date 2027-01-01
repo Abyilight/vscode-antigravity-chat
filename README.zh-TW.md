@@ -1,8 +1,10 @@
-**[⬇ 直接下載 Windows 安裝包 v0.4.1（VSIX）](https://github.com/Abyilight/vscode-antigravity-chat/releases/download/v0.4.1/antigravity-harness-0.4.1.vsix)** · [Release 頁面](https://github.com/Abyilight/vscode-antigravity-chat/releases/tag/v0.4.1) · [English](README.md)
+**[⬇ 直接下載 Windows 安裝包 v0.7.0（VSIX）](https://raw.githubusercontent.com/Abyilight/vscode-antigravity-chat/main/antigravity-harness-0.7.0.vsix)** · [更新紀錄](CHANGELOG.md) · [English](README.md)
 
 # Antigravity for VS Code Chat
 
-這個非官方擴充套件透過 ACP 連接本機的 Google Antigravity CLI。安裝後，在 VS Code 內建 Chat 下方點目前的代理名稱，就能選擇 **Antigravity**。
+在 VS Code 側欄用 **Chat → Antigravity** 處理已開啟的本機專案。想開獨立對話，請用 **Open in Agents → New Session → This Computer → Antigravity (Local)**。這個非官方 Windows 擴充使用本機的 Google Antigravity CLI。
+
+[查看本次更新](CHANGELOG.md) · [直接看環境選單](docs/images/agents-environment.jpeg) · [代理與模型](docs/images/agents-models.jpeg)
 
 ## 交給 AI Agent 安裝
 
@@ -14,10 +16,10 @@
 <summary>展開後按程式碼區右上角的複製按鈕</summary>
 
 ```text
-請在我目前的 Windows 電腦上實際安裝並驗證 Antigravity for VS Code Chat 0.4.1（非官方擴充），直接執行可完成的步驟。若你無法操作本機，請明確告知，勿安裝到雲端、WSL 或遠端主機。
+請在我目前的 Windows 電腦上實際安裝並驗證 Antigravity for VS Code Chat 0.7.0（非官方擴充），直接執行可完成的步驟。若你無法操作本機，請明確告知，勿安裝到雲端、WSL 或遠端主機。
 
-安裝包 https://github.com/Abyilight/vscode-antigravity-chat/releases/download/v0.4.1/antigravity-harness-0.4.1.vsix
-SHA-256 f2d8cbaea9b5a0c67d927be14e1f6fca30e50b714a5e85b038b8258d81f9744e
+安裝包 https://raw.githubusercontent.com/Abyilight/vscode-antigravity-chat/main/antigravity-harness-0.7.0.vsix
+SHA-256 cb81bb92a7f402cacf2247e68856d25cc4001f0e98b0132e095cd6191e2360f7
 擴充 ID local-bridge.antigravity-harness
 
 1. 找出我使用的 VS Code 桌面正式版、code.cmd 和使用者設定檔，支援自訂安裝路徑。確認版本為 1.151.0 以上的 1.x。檢查已裝版本，同版跳過安裝，較新版不要降級。
@@ -27,6 +29,8 @@ SHA-256 f2d8cbaea9b5a0c67d927be14e1f6fca30e50b714a5e85b038b8258d81f9744e
 5. 用 --list-extensions --show-versions 核對 ID 和版本，重新讀取 argv.json 驗證。若需重啟，保護未儲存工作，先取得同意再完整退出並重開 VS Code。若重啟會中斷你自己，告訴我手動重啟的步驟。
 6. 可操作介面時，在受信任的本機資料夾開新 Chat，確認代理選單中有 Antigravity、可用模型及 Request Review。不要傳送專案資料。最後分別回報安裝、設定、登入、重啟和介面驗證結果，列出備份路徑及待辦，未驗證的項目請註明。
 
+7. 從 Open in Agents 開啟 New Session，點左邊的 This Computer，選 Antigravity (Local)，確認顯示 Connected。工作區選 Chat，確認右邊自動選取 Antigravity 並列出 Gemini 模型。獨立環境只支援無工作區對話，請分別回報兩個介面的結果。未經同意請勿發送測試訊息或變更使用者的連線設定。
+
 Google CLI 指南 https://antigravity.google/docs/getting-started/?app=antigravity&tab=cli
 ```
 
@@ -34,11 +38,11 @@ Google CLI 指南 https://antigravity.google/docs/getting-started/?app=antigravi
 
 ![VS Code Chat 下方的代理選單，Antigravity 在 Local 下方](docs/images/harness.png)
 
-*以下為較早版本的實際操作截圖。0.4.1 的模型頁籤已改名為 Antigravity，模式和權限選項的順序與說明文字略有調整。*
+*部分側欄截圖取自舊版。以下的 Agents 截圖取自 0.7.0。*
 
 ## 1. 安裝並登入 Google Antigravity CLI
 
-請使用 Windows 桌面版 VS Code 1.151.0 以上的 1.x 版本。已測試 VS Code 1.151.1 和 Antigravity CLI 1.6.5。擴充使用實驗性 API，更新 VS Code 後相容性可能改變。
+請使用 Windows 桌面版 VS Code 1.151.0 以上的 1.x 版本。已測試 VS Code 1.151.1 和 Antigravity CLI 1.6.7。擴充使用實驗性 API，更新 VS Code 後相容性可能改變。
 
 依照 [Google 官方 CLI 安裝指南](https://antigravity.google/docs/getting-started/?app=antigravity&tab=cli) 選擇 Windows 的安裝方式。安裝完成後，開啟新的 PowerShell 視窗，逐行執行以下指令。
 
@@ -55,9 +59,9 @@ Test-Path $agy
 
 ## 2. 安裝 VSIX
 
-1. [下載 antigravity-harness-0.4.1.vsix](https://github.com/Abyilight/vscode-antigravity-chat/releases/download/v0.4.1/antigravity-harness-0.4.1.vsix)。從 GitHub Release 頁下載時，請在 **Assets** 選副檔名為 **.vsix** 的檔案，無需解壓縮。Source code 是原始碼。
+1. [下載 antigravity-harness-0.7.0.vsix](https://raw.githubusercontent.com/Abyilight/vscode-antigravity-chat/main/antigravity-harness-0.7.0.vsix)。請保留 .vsix 副檔名，無需解壓縮。
 2. 在 VS Code 按 **Ctrl+Shift+P**，搜尋並執行 **Extensions: Install from VSIX...**。
-3. 選取剛下載的檔案。按 **Ctrl+Shift+X**，搜尋 `@id:local-bridge.antigravity-harness`，確認版本為 **0.4.1** 且已啟用。
+3. 選取剛下載的檔案。按 **Ctrl+Shift+X**，搜尋 `@id:local-bridge.antigravity-harness`，確認版本為 **0.7.0** 且已啟用。
 
 ## 3. 允許此擴充使用實驗性 API
 
@@ -81,9 +85,29 @@ Test-Path $agy
 2. 點輸入框下方目前的代理名稱，例如 **Copilot** 或 **Local**，再選 **Antigravity**。
 3. 選擇可用的模型。點旁邊的 **High · 1M** 可以調整思考強度，或用圖釘固定模型。1M 是 CLI 回報的上下文容量。
 
-   ![模型清單與思考強度](docs/images/models.png)
+   ![模型清單與思考強度](docs/images/pro-ultra.jpeg)
 
 4. 初次測試建議保留 **Interactive** 和 **Request Review**。輸入「只回覆 OK，請勿使用工具或讀取檔案」。收到回覆即代表連線成功，測試會使用 Google 帳號配額。
+
+## 5. 使用 Open in Agents
+
+1. 按頂部的 **Open in Agents → New Session**。點輸入框左邊的 **This Computer**，選顯示 Connected 的 **Antigravity (Local)**。
+
+   ![本機環境選單](docs/images/agents-environment.jpeg)
+
+2. 中間選 **Chat**。這個環境只有一個代理，右邊的 **Antigravity** 會自動選取並顯示灰色。點右下角的 Gemini 名稱切換模型。
+
+   ![Agents 模型選單](docs/images/agents-models.jpeg)
+
+3. 在左邊的 **Chats** [重開對話](docs/images/agents-history.jpeg)。切換回 **This Computer** 可繼續使用原有代理。若找不到環境，等工作完成再重新載入 Agents，並確認該視窗啟用了擴充套件和 `chat.remoteAgentHostsEnabled`。
+
+獨立對話使用空白目錄和 CLI 預設權限。需要讀寫專案時，請用編輯器側欄 Chat。兩者的歷史分開保存。這個環境只監聽 127.0.0.1，每次啟動都產生新的連線憑證。提示詞和附件交給 Google CLI 處理。關閉 Agents 可能中斷正在產生的回覆。
+
+## 模型、付費方案和「＋」
+
+點模型名稱，從 **Paid plan** 項目預覽 Gemini Carbon、Gemini Neon、Claude Opus 5.5 和 Claude Sonnet 5.5。未開通時會在本機攔截傳送。升級後執行 **Antigravity Chat: Refresh Models**，實際可用的模型由 CLI 確認。[方案詳情](docs/images/plan-details.jpeg)
+
+模型選單頂部的 **＋** 會開啟 [Language Models → Add Models](docs/images/providers.jpeg)。新增 VS Code 供應商不會改變 Google 訂閱。
 
 ## 常用操作
 
@@ -114,13 +138,22 @@ Test-Path $agy
 在下載資料夾內開啟 PowerShell，執行以下指令。
 
 ```powershell
-Get-FileHash .\antigravity-harness-0.4.1.vsix -Algorithm SHA256
+Get-FileHash .\antigravity-harness-0.7.0.vsix -Algorithm SHA256
 ```
 
-v0.4.1 安裝包的雜湊值如下，英文字母大小寫不影響比對。
+v0.7.0 安裝包的雜湊值如下，英文字母大小寫不影響比對。
 
 ```text
-f2d8cbaea9b5a0c67d927be14e1f6fca30e50b714a5e85b038b8258d81f9744e
+cb81bb92a7f402cacf2247e68856d25cc4001f0e98b0132e095cd6191e2360f7
 ```
 
 </details>
+
+## 從原始碼測試及打包
+
+使用 Node.js 20 以上和 Python 3.10 以上，在專案根目錄執行下列指令。重新打包可能改變 ZIP 時間戳記及檔案雜湊。
+
+```sh
+node --test verify.cjs testcontrols.cjs test3.cjs test4.cjs test5.cjs test6.cjs
+python pack.py
+```

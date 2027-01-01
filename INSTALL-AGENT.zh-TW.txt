@@ -1,7 +1,7 @@
-請在我目前的 Windows 電腦上實際安裝並驗證 Antigravity for VS Code Chat 0.4.1（非官方擴充），直接執行可完成的步驟。若你無法操作本機，請明確告知，勿安裝到雲端、WSL 或遠端主機。
+請在我目前的 Windows 電腦上實際安裝並驗證 Antigravity for VS Code Chat 0.7.0（非官方擴充），直接執行可完成的步驟。若你無法操作本機，請明確告知，勿安裝到雲端、WSL 或遠端主機。
 
-安裝包 https://github.com/Abyilight/vscode-antigravity-chat/releases/download/v0.4.1/antigravity-harness-0.4.1.vsix
-SHA-256 f2d8cbaea9b5a0c67d927be14e1f6fca30e50b714a5e85b038b8258d81f9744e
+安裝包 https://raw.githubusercontent.com/Abyilight/vscode-antigravity-chat/main/antigravity-harness-0.7.0.vsix
+SHA-256 cb81bb92a7f402cacf2247e68856d25cc4001f0e98b0132e095cd6191e2360f7
 擴充 ID local-bridge.antigravity-harness
 
 1. 找出我使用的 VS Code 桌面正式版、code.cmd 和使用者設定檔，支援自訂安裝路徑。確認版本為 1.151.0 以上的 1.x。檢查已裝版本，同版跳過安裝，較新版不要降級。
@@ -10,5 +10,7 @@ SHA-256 f2d8cbaea9b5a0c67d927be14e1f6fca30e50b714a5e85b038b8258d81f9744e
 4. 找到該 VS Code 的 argv.json（通常是 %USERPROFILE%\.vscode\argv.json）。變更前先備份，保留 JSONC 註解及其他設定。在 enable-proposed-api 陣列僅追加上述擴充 ID 一次，缺少時建立。勿使用萬用字元、修改 VS Code 程式檔或開啟 Turbo。
 5. 用 --list-extensions --show-versions 核對 ID 和版本，重新讀取 argv.json 驗證。若需重啟，保護未儲存工作，先取得同意再完整退出並重開 VS Code。若重啟會中斷你自己，告訴我手動重啟的步驟。
 6. 可操作介面時，在受信任的本機資料夾開新 Chat，確認代理選單中有 Antigravity、可用模型及 Request Review。不要傳送專案資料。最後分別回報安裝、設定、登入、重啟和介面驗證結果，列出備份路徑及待辦，未驗證的項目請註明。
+
+7. 從 Open in Agents 開啟 New Session，點左邊的 This Computer，選 Antigravity (Local)，確認顯示 Connected。工作區選 Chat，確認右邊自動選取 Antigravity 並列出 Gemini 模型。獨立環境只支援無工作區對話，請分別回報兩個介面的結果。未經同意請勿發送測試訊息或變更使用者的連線設定。
 
 Google CLI 指南 https://antigravity.google/docs/getting-started/?app=antigravity&tab=cli

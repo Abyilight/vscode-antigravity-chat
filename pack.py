@@ -14,6 +14,10 @@ with zipfile.ZipFile(pkg,'w',zipfile.ZIP_DEFLATED) as z:
 <Properties><Property Id="Microsoft.VisualStudio.Code.Engine" Value="{meta['engines']['vscode']}"/><Property Id="Microsoft.VisualStudio.Code.ExtensionKind" Value="ui"/></Properties></Metadata>
 <Installation><InstallationTarget Id="Microsoft.VisualStudio.Code"/></Installation><Dependencies/>
 <Assets><Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true"/><Asset Type="Microsoft.VisualStudio.Services.Content.Details" Path="extension/README.md" Addressable="true"/></Assets></PackageManifest>''')
- for name in ['package.json','README.md','extension.js','acp.js','controls.js','dashboard.js','models.json']:z.write(src/name,'extension/'+name)
+ for name in ['package.json','README.md','extension.js','acp.js','controls.js','dashboard.js','models.json','agents.js','host.js','conversations.js']:z.write(src/name,'extension/'+name)
+ vendor=src/'vendor'/'ws'
+ for file in sorted([vendor/'index.js',vendor/'package.json',*list((vendor/'lib').glob('*.js'))]):
+  z.write(file,'extension/'+file.relative_to(src).as_posix())
+ z.write(vendor/'LICENSE','extension/vendor/ws/LICENSE.md')
 with zipfile.ZipFile(pkg) as z:assert z.testzip() is None
 print(pkg)
