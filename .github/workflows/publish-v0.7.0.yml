@@ -6,7 +6,7 @@ permissions:
   contents: write
 jobs:
   publish:
-    if: github.repository == 'Abyilight/vscode-antigravity-chat' && github.event.created
+    if: github.repository == 'Abyilight/vscode-antigravity-chat' && github.event.before == '16fa505bdcd5ae658e98b3b1567a087c1af4eafa'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -18,7 +18,7 @@ jobs:
           FILE: antigravity-harness-0.7.0.vsix
         run: |
           set -euo pipefail
-          gh api "repos/$GH_REPO/contents/$FILE?ref=$TARGET" -H 'Accept: application/vnd.github.raw+json' > "$FILE"
+          curl --fail --silent --show-error --location --retry 3 --output "$FILE" "https://raw.githubusercontent.com/$GH_REPO/$TARGET/$FILE"
           echo "cb81bb92a7f402cacf2247e68856d25cc4001f0e98b0132e095cd6191e2360f7  $FILE" | sha256sum --check
           unzip -tq "$FILE"
           unzip -p "$FILE" extension/package.json | jq -e '.version == "0.7.0" and .publisher == "local-bridge" and .name == "antigravity-harness"'
