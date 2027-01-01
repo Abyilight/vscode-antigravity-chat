@@ -4,7 +4,8 @@ const {Acp} = require('./acp');
 const {randomUUID} = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
-const TYPE='antigravity-acp';
+const controls=require('./controls');
+const {sessionType:TYPE,chatResource}=controls;
 const label = text => (text || '').trim().replace(/\s+/g,' ').slice(0,65) || 'Antigravity';
 const md = text => new vscode.MarkdownString(text);
 const requestTurn = text => new vscode.ChatRequestTurn(text,undefined,[],TYPE,[]);
@@ -24,7 +25,6 @@ function activate(ctx) {
   ctx.subscriptions.push(output);
   const log=text=>output.info(text);
   const {chat,workspace,Uri,ChatSessionStatus:Status}=vscode;
-  const controls=require('./controls');
   const icon=id=>new vscode.ThemeIcon(id);
   const dashboard=require('./dashboard');
   const drafts=new Map();
@@ -34,7 +34,18 @@ function activate(ctx) {
   const scratch=path.join(ctx.globalStorageUri.fsPath,'empty-workspace');
   const catalog=controls.registerModels(vscode,ctx,TYPE,scratch,log);
   dashboard.register(vscode,ctx,catalog,sessions,scratch);
-  const groups=()=>[...controls.groups(icon,controls.defaults,catalog.auto()),...dashboard.extraGroups(icon,catalog(),catalog.tier())];
+  const groups=(values)=>[...controls.groups(icon,values,catalog.auto()),...dashboard.extraGroups(icon,catalog(),catalog.tier())];
+  // VS Code seeds a new Agent Host draft from the item controller, before
+  // asking the content provider for an actual conversation.
+  controller.getChatSessionInputState=(resource,{previousInputState}={})=>{
+    if(workspace.isTrusted&&!vscode.env.remoteName)catalog.check();
+    const key=chatResource(resource)?.toString();
+    // When committing a draft, VS Code passes the selected options in a
+    // temporary state. Reuse it instead of creating an unbound controller state.
+    if(!key&&previousInputState?.groups?.length)return previousInputState;
+    const values=sessions.get(key)?.options||drafts.get(key)||controls.selection(previousInputState);
+    return controller.createChatSessionInputState(groups(values));
+  };
   function directory() {
     if (!workspace.isTrusted || vscode.env.remoteName) throw new Error('Open a trusted local workspace to use Antigravity.');
     const folders=workspace.workspaceFolders || [];
@@ -111,7 +122,7 @@ function activate(ctx) {
     }
   }));
   async function run(resource,req,stream,token,inputState) {
-    const s=sessions.get(resource?.toString());
+    const s=sessions.get(chatResource(resource)?.toString());
     if(!s){stream.markdown('Please start a new Antigravity session in the Chat picker.');return {};}
     if(s.busy){stream.markdown('Antigravity is still processing the previous request.');return {};}
     s.busy=true;
@@ -191,8 +202,9 @@ function activate(ctx) {
   const optionChanges=new vscode.EventEmitter();
   ctx.subscriptions.push(optionChanges);
   for (const optionId of Object.keys(controls.defaults)) {
-    ctx.subscriptions.push(vscode.commands.registerCommand('localAntigravity.'+optionId+'Details',async resource=>{
-      if(resource?.scheme!==TYPE)return;
+    ctx.subscriptions.push(vscode.commands.registerCommand('localAntigravity.'+optionId+'Details',async arg=>{
+      const resource=chatResource(arg);
+      if(!resource)return;
       const key=resource.toString(),current=()=>sessions.get(key)?.options||drafts.get(key)||controls.defaults;
       const group=controls.groups(icon,current(),catalog.auto()).find(g=>g.id===optionId);
       const rows=controls.detailRows(group);
@@ -216,7 +228,9 @@ function activate(ctx) {
     onDidChangeChatSessionProviderOptions:catalog.onChange,
     provideChatSessionProviderOptions(){return {optionGroups:groups()};},
     provideHandleOptionsChange(resource,changes){
-      const key=resource.toString(),s=sessions.get(key);
+      const key=chatResource(resource)?.toString();
+      if(!key)return;
+      const s=sessions.get(key);
       const opts=s?.options||drafts.get(key)||{...controls.defaults};
       for (const {optionId,value} of changes) {
         if(optionId==='overview' && value?.startsWith('avail-')) {
@@ -232,10 +246,11 @@ function activate(ctx) {
     },
     async provideChatSessionContent(resource,token,context) {
       if(workspace.isTrusted&&!vscode.env.remoteName)catalog.check();
-      const s=sessions.get(resource.toString());
+      const key=chatResource(resource)?.toString();
+      const s=sessions.get(key);
       log('Opening '+(s?'saved':'untitled')+' chat');
       if (s?.id && !s.history.length && !s.busy) await connect(s);
-      const options=s?.options||drafts.get(resource.toString())||{...controls.defaults,...controls.selection(context?.inputState)};
+      const options=s?.options||drafts.get(key)||{...controls.defaults,...controls.selection(context?.inputState)};
       return {options:{...options,overview:'overview',remote:'remote'},title:s?.item.label,history:s?.history.slice()||[],
         requestHandler:(req,context,stream,token)=>run(resource,req,stream,token)};
     }

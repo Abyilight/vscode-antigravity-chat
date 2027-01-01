@@ -4,7 +4,7 @@ const {promisify}=require('node:util');
 const path=require('node:path');
 const fs=require('node:fs');
 const os=require('node:os');
-const {vendor}=require('./controls');
+const {vendor,sessionType,chatResource}=require('./controls');
 const cli=path.join(os.homedir(),'.gemini','bin','agy.exe');
 // These entries are informational. They came from the desktop plan screen,
 // not from ACP and are never advertised as invokable models.
@@ -56,7 +56,7 @@ function register(vscode,ctx,catalog,sessions,scratch) {
   });
   bind('manageModels',async()=>{
     // Same action as the + in VS Code's built-in model picker.
-    await commands.executeCommand('workbench.action.chat.manage',undefined,'antigravity-acp');
+    await commands.executeCommand('workbench.action.chat.manage',undefined,sessionType);
   });
   bind('catalog',async(resource)=>{
     const rows=catalog().map(m=>({label:'$(sparkle) '+m.name,description:'Available',id:m.id,
@@ -70,7 +70,8 @@ function register(vscode,ctx,catalog,sessions,scratch) {
     if (choice?.action==='choose')return commands.executeCommand('localAntigravity.selectModel',choice.id);
     if(choice?.action)return commands.executeCommand('localAntigravity.'+choice.action,resource);
   });
-  bind('usage',async resource=>{
+  bind('usage',async arg=>{
+    const resource=chatResource(arg);
     const rows=[];
     const current=resource?sessions.get(resource.toString()):[...sessions.values()].filter(s=>s.usage).sort((a,b)=>b.time-a.time)[0];
     const u=current?.usage;

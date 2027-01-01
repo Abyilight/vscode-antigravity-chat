@@ -1,6 +1,16 @@
 # Antigravity for VS Code Chat
 
-這個非官方本機擴充以 Google Antigravity CLI 的 ACP 連線，在 VS Code 內建 Chat 提供 Antigravity。測試環境為 Windows、VS Code 1.151.1、Antigravity CLI 1.6.5。VS Code 的 chatSessionsProvider、chatParticipantAdditions、chatContextProvider 仍屬實驗性 API，更新後可能需要調整。
+這個非官方本機擴充以 Google Antigravity CLI 的 ACP 連線，在 VS Code 內建 Chat 提供 Antigravity。測試環境為 Windows、VS Code 1.151.1、Antigravity CLI 1.6.7。VS Code 的 chatSessionsProvider、chatParticipantAdditions、chatContextProvider 仍屬實驗性 API，更新後可能需要調整。
+
+## 在模型選單新增模型
+
+1. 在 Antigravity 對話點選目前的模型名稱，例如 Gemini Hydrogen。
+2. 按彈出選單頂端 **Antigravity 右側的「＋」**，開啟 VS Code 的 Language Models。
+3. 按 **Add Models** 選擇供應商。新增的模型由 VS Code 管理，能否用於 Antigravity 對話取決於 Google CLI 實際提供的模型。若 Google 方案已變更，可從 Models & Usage 選 Refresh Models。
+
+v0.5.0 沿用原有的聊天記錄。升級後請重新載入視窗，再選一次 Antigravity。如果原本開著的對話沒有更新，請從 Sessions 重新開啟。模型與思考強度可能需要重選。
+
+VS Code 1.151.1 依對話類型控制這顆按鈕。此版使用不含主機位址的 `remote-antigravity.acp` 對話識別碼，仍在本機執行 agy.exe，不會建立遠端主機連線。這項相容做法依賴 VS Code 目前的內部行為。若其他版本未顯示「＋」，按 Ctrl+Shift+P 執行 **Antigravity Chat: Add Models...** 也能開啟同一頁。
 
 ## 選模型和查看配額
 

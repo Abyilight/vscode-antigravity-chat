@@ -7,7 +7,7 @@ test('model and level mapping for all eight choices',()=>{
  for(const m of catalog)for(const level of m.levels){
   const config=controls.settings(catalog,{model:m,modelConfiguration:{reasoningEffort:level.value}},controls.defaults);
   assert.deepEqual(config,{model:m.id,thought_level:level.value,mode:'default'});
-  const info=controls.modelInfo(m,'antigravity-acp');
+  const info=controls.modelInfo(m,controls.sessionType);
   assert.equal(info.configurationSchema.properties.reasoningEffort.group,'navigation');
   assert.equal(info.maxContextWindowTokens,1048576);
  }

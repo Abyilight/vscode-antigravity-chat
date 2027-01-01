@@ -35,5 +35,23 @@ test('dashboard opens the native language model manager for this provider',async
   dashboard.register({commands},{subscriptions:[]},()=>models,new Map(),process.cwd());
   const action=dashboard.extraGroups(icon,models,'Starter')[0].commands.find(a=>a.title==='Manage Models…');
   await cmds.get(action.command)();
-  assert.deepEqual(calls,[['workbench.action.chat.manage',undefined,'antigravity-acp']]);
+  const manifest=require('./bridge/package.json').contributes;
+  assert(manifest.commands.some(c=>c.command===action.command));
+  assert.deepEqual(calls,[['workbench.action.chat.manage',undefined,manifest.chatSessions[0].type]]);
+});
+test('the model pool, controller and legacy URIs identify the same Antigravity session',()=>{
+  const {sessionType,chatResource}=controls;
+  const legacy={scheme:'antigravity-acp',path:'/test',with(change){return {...this,...change}}};
+  const current=chatResource(legacy);
+  assert.equal(current.scheme,sessionType);
+  assert.equal(current.path,legacy.path);
+  assert.equal(chatResource({sessionResource:current}),current);
+  assert.equal(chatResource({scheme:'file',path:'/test'}),undefined);
+  assert.equal(chatResource(undefined),undefined);
+  assert.equal(sessionType,'remote-antigravity.acp');
+  for(const model of require('./bridge/models.json')){
+    const info=controls.modelInfo(model,sessionType);
+    assert.equal(info.targetChatSessionType,current.scheme);
+  }
+  assert.equal(controls.vendor,'local-antigravity-acp');
 });

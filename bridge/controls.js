@@ -2,7 +2,18 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const {Acp}=require('./acp');
-const vendor='local-antigravity-acp';
+const {chatSessions,languageModelChatProviders}=require('./package.json').contributes;
+// VS Code 1.151 gates the native Add Models button on the session URI scheme.
+// "remote-antigravity.acp" is address-free. No host is registered or contacted.
+// A local "agent-host-" scheme would also ask VS Code to start a second agent.
+const {type:sessionType,alternativeIds=[]}=chatSessions[0];
+const {vendor}=languageModelChatProviders[0];
+// VS Code may use the pre-upgrade URI for a restored editor or a menu action.
+function chatResource(arg) {
+  const uri=arg?.sessionResource??arg;
+  if(uri?.scheme===sessionType)return uri;
+  if(alternativeIds.includes(uri?.scheme)&&typeof uri.with==='function')return uri.with({scheme:sessionType});
+}
 const defaults={workflow:'interactive',approval:'default'};
 function transcript(history) {
   const lines=history.map(t=>typeof t.prompt==='string'?'User: '+t.prompt:
@@ -185,4 +196,4 @@ async function promptParts(req,cwd,workflow='interactive') {
   if(req.prompt||instruction)blocks.push({type:'text',text:instruction+(req.prompt||'')});
   return blocks;
 }
-module.exports={vendor,defaults,groups,detailRows,selection,settings,modelInfo,discover,registerModels,promptParts,transcript,acknowledgeUsage};
+module.exports={vendor,sessionType,chatResource,defaults,groups,detailRows,selection,settings,modelInfo,discover,registerModels,promptParts,transcript,acknowledgeUsage};
