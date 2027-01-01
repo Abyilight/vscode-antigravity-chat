@@ -1,16 +1,17 @@
 Install and verify Antigravity for VS Code Chat 0.7.0, an unofficial extension, on my local Windows PC. Perform the steps you can. If you have no local access, tell me. Do not install in a cloud environment, WSL or a remote host.
 
-VSIX https://raw.githubusercontent.com/Abyilight/vscode-antigravity-chat/main/antigravity-harness-0.7.0.vsix
+VSIX https://github.com/Abyilight/vscode-antigravity-chat/releases/download/v0.7.0/antigravity-harness-0.7.0.vsix
 SHA-256 cb81bb92a7f402cacf2247e68856d25cc4001f0e98b0132e095cd6191e2360f7
 Extension ID local-bridge.antigravity-harness
 
-1. Locate my VS Code Stable desktop installation, code.cmd and active profile, including custom paths. Check for VS Code 1.x at least 1.151.0. Skip reinstalling this version and never downgrade a newer version.
+1. Locate VS Code Stable, code.cmd and the active profile, including custom installations. Check for VS Code 1.x at least 1.151.0. Check the extension ID with --list-extensions --show-versions. Skip an installed copy of this version and never downgrade a newer one.
 2. Check %USERPROFILE%\.gemini\bin\agy.exe. If missing, use Google's official Windows CLI guide to install it and verify the path. Run agy --version and agy login --status. Let me handle any Google sign-in. Never request or display credentials. Continue independent steps while sign-in is pending.
-3. If installation is needed, download the VSIX above to a temporary folder. Verify it with Get-FileHash -Algorithm SHA256. Stop on mismatch. Run the detected code.cmd with --install-extension "<absolute VSIX path>" and check the exit code.
+3. If installing or upgrading, download the .vsix from the GitHub Release above to a temporary folder. Verify it with Get-FileHash -Algorithm SHA256. Stop on mismatch. Run code.cmd --install-extension "<absolute VSIX path>" and check the exit code. For a named profile, use --profile "<profile name>" for all checks and installation.
 4. Locate the matching argv.json (usually %USERPROFILE%\.vscode\argv.json). Back it up before editing. Preserve JSONC comments and other settings. Add just the extension ID above to the enable-proposed-api array once, creating it if missing. Do not use wildcards, patch VS Code or enable Turbo.
-5. Confirm the ID and version with --list-extensions --show-versions and re-read argv.json. Protect unsaved work and ask before fully quitting and reopening VS Code if required. If restarting would interrupt your own session, give me manual restart instructions.
-6. If you have UI access, start a new Chat in a trusted local folder and verify Antigravity, available models and Request Review. Do not send project data. Report installation, configuration, sign-in, restart and UI verification separately. Include the backup path, pending actions and any checks you could not perform.
-
-7. Use Open in Agents → New Session → This Computer → Antigravity (Local). Check for Connected. Select Chat and verify the Antigravity label and Gemini models. This separate environment only handles chats without a workspace. Report both UI checks separately. Do not send test messages or change connection settings without consent.
+5. Verify the installed version and re-read argv.json. Protect unsaved work and ask before fully quitting and reopening VS Code. If restarting would interrupt the current task, give manual restart instructions.
+6. Perform both UI checks only if authorized to interact with the desktop. Do not send test messages or project data, or change connection settings.
+   a. Editor sidebar. In a trusted local folder, start a new Chat and select Antigravity. Check for available models, the + at the top of the model picker and Request Review. Paid plan rows are previews and vary by account.
+   b. Standalone window. Use Open in Agents → New Session → This Computer on the left → Antigravity (Local). Wait for Connected, select Chat in the middle and confirm that Antigravity is selected on the right and its model picker opens. This environment supports chats without a workspace.
+7. Report the installed version, configuration, sign-in status, restart and both UI checks separately. Include the backup path and identify anything you could not verify.
 
 Google CLI guide https://antigravity.google/docs/getting-started/?app=antigravity&tab=cli
