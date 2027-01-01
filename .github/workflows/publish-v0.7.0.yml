@@ -1,0 +1,43 @@
+name: Publish Antigravity v0.7.0
+on:
+  push:
+    branches: ['publish-v0.7.0-34af1fc']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'Abyilight/vscode-antigravity-chat' && github.event.created
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify pinned package and publish v0.7.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: Abyilight/vscode-antigravity-chat
+          TARGET: 34af1fc4c16454738ba761c451a5d68eba8dabd8
+          FILE: antigravity-harness-0.7.0.vsix
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/contents/$FILE?ref=$TARGET" -H 'Accept: application/vnd.github.raw+json' > "$FILE"
+          echo "cb81bb92a7f402cacf2247e68856d25cc4001f0e98b0132e095cd6191e2360f7  $FILE" | sha256sum --check
+          unzip -tq "$FILE"
+          unzip -p "$FILE" extension/package.json | jq -e '.version == "0.7.0" and .publisher == "local-bridge" and .name == "antigravity-harness"'
+          cat > notes.md <<'NOTES'
+          [Download Windows VSIX / 下載 Windows 安裝包](https://github.com/Abyilight/vscode-antigravity-chat/releases/download/v0.7.0/antigravity-harness-0.7.0.vsix) · [English guide](https://github.com/Abyilight/vscode-antigravity-chat/blob/v0.7.0/README.md) · [繁體中文安裝指南](https://github.com/Abyilight/vscode-antigravity-chat/blob/v0.7.0/README.zh-TW.md)
+          
+          ### Open in Agents
+          In a new session choose **This Computer → Antigravity (Local) → Chat**. Standalone chats keep their own history. For project files, use the editor Chat panel.
+          
+          在獨立 Agents 視窗開啟新對話，從 **This Computer** 切換至 **Antigravity (Local)**，再選 **Chat**。對話記錄與編輯器分開保存。需要操作專案檔案時，請使用編輯器側欄 Chat。
+          
+          ### Also included since v0.4.1 / 其他更新
+          - **Add Models (+)** opens VS Code’s model manager. 按「＋」即可管理模型。
+          - **Paid model previews** show upgrade options. Only models confirmed by the CLI can receive prompts. 可預覽付費模型，實際可用範圍以 CLI 回報為準。
+          
+          Install the VSIX, enable proposed APIs for `local-bridge.antigravity-harness` as shown in the guide, then fully restart VS Code. 安裝後請依指南啟用擴充套件所需的 API，並完整重啟 VS Code。
+          
+          **VSIX SHA-256**  
+          `cb81bb92a7f402cacf2247e68856d25cc4001f0e98b0132e095cd6191e2360f7`
+          NOTES
+          gh release create v0.7.0 "$FILE" --repo "$GH_REPO" --target "$TARGET" --title 'Antigravity for VS Code Chat v0.7.0' --notes-file notes.md --latest
+          gh release view v0.7.0 --repo "$GH_REPO" --json url,assets,isDraft,tagName
