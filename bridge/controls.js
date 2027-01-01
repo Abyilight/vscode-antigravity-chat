@@ -15,6 +15,46 @@ function chatResource(arg) {
   if(alternativeIds.includes(uri?.scheme)&&typeof uri.with==='function')return uri.with({scheme:sessionType});
 }
 const defaults={workflow:'interactive',approval:'default'};
+// The desktop picker and https://antigravity.google/docs/models/ describe plan
+// access. Only the ACP catalog can supply a usable ID and thinking levels.
+const desktopPaid=['Gemini Carbon','Gemini Neon','Claude Opus 5.5','Claude Sonnet 5.5'];
+const previewPrefix='antigravity-plan-';
+const planUrl='https://antigravity.google/pricing/';
+const modelKey=value=>String(value??'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
+  .replace(/^gemini (?:\d+ )+(?=carbon\b|neon\b)/,'gemini ');
+function inactive(models) {
+  const keys=models.flatMap(m=>[modelKey(m.name),modelKey(m.id)]);
+  return desktopPaid.filter(name=>{
+    const key=modelKey(name);
+    return !keys.some(k=>k===key||k.startsWith(key+' '));
+  });
+}
+function isPlanPreview(id) {
+  return typeof id==='string'&&id.startsWith(previewPrefix);
+}
+function pickerModels(catalog,type,icon) {
+  const real=catalog.map(m=>modelInfo(m,type));
+  // VS Code also sorts unpinned models by name. Keep real Gemini models ahead
+  // of the previews even in a clean profile without pins.
+  const locked=inactive(catalog).map(name=>({
+    id:previewPrefix+modelKey(name).replaceAll(' ','-'),name:'Paid plan · '+name,
+    family:'antigravity-plan-preview',version:'1',targetChatSessionType:type,
+    isUserSelectable:true,statusIcon:icon('lock'),maxInputTokens:0,maxOutputTokens:0,
+    capabilities:{toolCalling:false,imageInput:false},
+    tooltip:name.startsWith('Claude')?'Google AI Pro (non-trial) or Ultra':'Available on paid Google AI Pro and Ultra plans.',
+    warningText:{plan:'Preview only. Unavailable in this CLI session. [View Google AI plans ↗]('+planUrl+')'},
+    configurationSchema:{properties:{access:{
+      type:'string',group:'navigation',title:'Paid plan',readOnly:true,
+      default:'paid',enum:['paid'],enumItemLabels:['Pro / Ultra']
+    }}}
+  }));
+  return [...real,...locked];
+}
+function showPlanPreview(stream) {
+  stream.markdown('**Paid plan preview.** This model is unavailable in your Antigravity CLI session. No prompt was sent. [View Google AI plans]('+planUrl+')');
+  stream.button({command:'workbench.action.chat.openModelPicker',title:'Choose an available model'});
+  stream.button({command:'localAntigravity.refreshModels',title:'Refresh Models'});
+}
 function transcript(history) {
   const lines=history.map(t=>typeof t.prompt==='string'?'User: '+t.prompt:
     'Antigravity: '+(t.response||[]).map(p=>typeof p.value?.value==='string'?p.value.value:'').join(''));
@@ -62,6 +102,7 @@ function selection(state) {
   return Object.fromEntries((state?.groups||[]).filter(g=>g.selected&&Object.hasOwn(defaults,g.id)).map(g=>[g.id,g.selected.id]));
 }
 function settings(catalog,req,opts) {
+  if(isPlanPreview(req.model?.id))throw new Error('Paid plan preview. Choose an available model.');
   const model=catalog.find(m=>m.id===req.model?.id);
   if(!model)throw new Error('Select an available model from the Antigravity model picker.');
   const thought=req.modelConfiguration?.reasoningEffort??model.defaultLevel;
@@ -91,11 +132,20 @@ async function discover(cwd,known,log) {
     if (!models?.options?.length) throw new Error('No models returned by Antigravity.');
     const data=[];
     for (const {value:id,name} of models.options) {
-      if (typeof id!=='string'||!id) continue;
-      const r=await acp.call('session/set_config_option',{sessionId,configId:'model',value:id});
-      if (r.configOptions.find(o=>o.id==='model')?.currentValue!==id) continue;
+      if (typeof id!=='string'||!id||isPlanPreview(id)||data.some(m=>m.id===id)) continue;
+      // A plan may advertise an option and reject it on selection. Keep
+      // checking the remaining items unless the transport itself failed.
+      let r;
+      try {
+        r=await acp.call('session/set_config_option',{sessionId,configId:'model',value:id});
+      } catch(e) {
+        if(acp.closed)throw e;
+        log('Skipped unavailable CLI option: '+id);
+        continue;
+      }
+      if (r?.configOptions?.find(o=>o.id==='model')?.currentValue!==id) continue;
       const level=r.configOptions.find(o=>o.id==='thought_level');
-      data.push({id,name,levels:level?.options||[],defaultLevel:level?.currentValue,context:known.find(m=>m.id===id)?.context});
+      data.push({id,name:name||id,levels:level?.options||[],defaultLevel:level?.currentValue,context:known.find(m=>m.id===id)?.context});
     }
     if(!data.length) throw new Error('Unable to verify any models.');
     return {models:data,tier:acp.tier,auto:acp.options?.find(o=>o.id==='mode')?.options.some(o=>o.value==='auto')===true};
@@ -113,11 +163,14 @@ function registerModels(vscode,ctx,type,scratch,log) {
   const changes=new vscode.EventEmitter();
   ctx.subscriptions.push(changes,vscode.lm.registerLanguageModelChatProvider(vendor,{
     onDidChangeLanguageModelChatInformation:changes.event,
-    provideLanguageModelChatInformation:()=>catalog.map(m=>modelInfo(m,type)),
+    provideLanguageModelChatInformation:()=>pickerModels(catalog,type,id=>new vscode.ThemeIcon(id)),
     provideTokenCount:(_model,input)=>Math.ceil((typeof input==='string'?input:JSON.stringify(input)).length/3),
     provideLanguageModelChatResponse(){throw new Error('Use the Antigravity harness in Chat.');}
   }));
-  const select=()=>vscode.lm.selectChatModels({vendor}).then(models=>log('Targeted models ready: '+models.length));
+  const select=()=>vscode.lm.selectChatModels({vendor}).then(models=>{
+    const count=models.filter(m=>isPlanPreview(m.id)).length;
+    log('Model picker: '+(models.length-count)+' available, '+count+' plan previews');
+  });
   select().catch(e=>log(e.message));
   const get=()=>catalog;
   get.tier=()=>tier;
@@ -196,4 +249,5 @@ async function promptParts(req,cwd,workflow='interactive') {
   if(req.prompt||instruction)blocks.push({type:'text',text:instruction+(req.prompt||'')});
   return blocks;
 }
-module.exports={vendor,sessionType,chatResource,defaults,groups,detailRows,selection,settings,modelInfo,discover,registerModels,promptParts,transcript,acknowledgeUsage};
+module.exports={vendor,sessionType,chatResource,defaults,groups,detailRows,selection,settings,modelInfo,discover,registerModels,promptParts,transcript,acknowledgeUsage,
+  inactive,pickerModels,isPlanPreview,showPlanPreview,planUrl};

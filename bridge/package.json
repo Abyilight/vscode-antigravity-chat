@@ -3,7 +3,7 @@
   "displayName": "Antigravity for VS Code Chat (local bridge)",
   "description": "Run Google Antigravity CLI through ACP in the VS Code Chat harness picker. Unofficial local extension.",
   "publisher": "local-bridge",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "engines": {
     "vscode": "^1.151.0"
   },
@@ -31,10 +31,16 @@
     "commands": [
       {"command":"localAntigravity.manageModels", "title":"Antigravity Chat: Add Models..."},
       {"command":"localAntigravity.refreshModels", "title":"Antigravity Chat: Refresh Models"},
+      {"command":"localAntigravity.plans", "title":"Antigravity Chat: View Google AI Plans", "shortTitle":"Paid plan", "icon":"$(link-external)"},
       {"command":"localAntigravity.usage", "title":"Antigravity Chat: View Usage"},
       {"command":"localAntigravity.catalog", "title":"Antigravity Chat: Models and Plan"},
       {"command":"localAntigravity.connections", "title":"Antigravity Chat: Remote Connections"}
     ],
+    "menus": {
+      "chat/input/status": [
+        {"command":"localAntigravity.plans", "when":"chatModelId =~ /^antigravity-plan-/", "group":"navigation@1"}
+      ]
+    },
     "languageModelChatProviders": [
       {"vendor":"local-antigravity-acp", "displayName":"Antigravity", "icon":"$(rocket)"}
     ],
@@ -52,7 +58,7 @@
         "requiresCustomModels": true,
         "requiresCopilotSignIn": false,
         "welcomeTitle": "Antigravity",
-        "welcomeMessage": "Choose a Gemini model and thinking level. The dashboard shows available models, plan and usage.",
+        "welcomeMessage": "Pick an available model and thinking level. Locked models show paid plan options.",
         "inputPlaceholder": "Chat with Antigravity",
         "capabilities": {
           "supportsFileAttachments": true,

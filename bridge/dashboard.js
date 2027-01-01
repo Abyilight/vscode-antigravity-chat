@@ -4,14 +4,8 @@ const {promisify}=require('node:util');
 const path=require('node:path');
 const fs=require('node:fs');
 const os=require('node:os');
-const {vendor,sessionType,chatResource}=require('./controls');
+const {vendor,sessionType,chatResource,inactive,planUrl}=require('./controls');
 const cli=path.join(os.homedir(),'.gemini','bin','agy.exe');
-// These entries are informational. They came from the desktop plan screen,
-// not from ACP and are never advertised as invokable models.
-const desktopPaid=['Gemini Carbon','Gemini Neon','Claude Opus 5.5','Claude Sonnet 5.5'];
-function inactive(models) {
-  return desktopPaid.filter(name=>!models.some(m=>m.name.toLowerCase().startsWith(name.toLowerCase())));
-}
 function quotaRows(result) {
   return (result.command?.data?.groups||[]).flatMap(g=>(g.buckets||[]).map(b=>{
     const percentage=Number.isFinite(b.remaining_fraction)?(b.remaining_fraction*100).toFixed(1)+'%':'—';
@@ -27,7 +21,7 @@ function extraGroups(icon,models,tier) {
       {id:'overview',name:'Models & Usage',icon:icon('dashboard'),default:true,description:tier||'Antigravity CLI'},
       ...models.map(m=>({id:'avail-'+m.id,name:m.name,icon:icon('sparkle'),description:'Available',tooltip:'Select '+m.name})),
       ...inactive(models).map((name,i)=>({id:'paid-'+i,name,locked:true,icon:icon('lock'),description:'Paid plan'}))
-    ],commands:[command('usage','View Usage…'),command('refreshModels','Refresh Models'),command('manageModels','Manage Models…')]},
+    ],commands:[command('usage','View Usage…'),command('plans','View Google AI Plans…'),command('refreshModels','Refresh Models'),command('manageModels','Manage Models…')]},
     {id:'remote',name:'Remote Connections',items:[
       {id:'remote',name:'Remote Connections',icon:icon('radio-tower'),default:true,description:'VS Code',tooltip:'VS Code and Antigravity CLI'}
     ],commands:[command('connections','Remote Connections…'),command('github','GitHub Environments…'),
@@ -54,6 +48,7 @@ function register(vscode,ctx,catalog,sessions,scratch) {
     if(!model)throw new Error('This model is unavailable. Run Refresh Models.');
     await commands.executeCommand('workbench.action.chat.changeModel',{vendor,id:model.id,family:model.id.split('-')[0]});
   });
+  bind('plans',()=>vscode.env.openExternal(vscode.Uri.parse(planUrl)));
   bind('manageModels',async()=>{
     // Same action as the + in VS Code's built-in model picker.
     await commands.executeCommand('workbench.action.chat.manage',undefined,sessionType);
@@ -61,9 +56,10 @@ function register(vscode,ctx,catalog,sessions,scratch) {
   bind('catalog',async(resource)=>{
     const rows=catalog().map(m=>({label:'$(sparkle) '+m.name,description:'Available',id:m.id,
       detail:[m.levels.map(o=>o.name).join(' · '),m.context?m.context.toLocaleString()+' tokens':''].filter(Boolean).join('  |  '),action:'choose'}));
-    rows.push({label:'Antigravity desktop · Paid plan',kind:vscode.QuickPickItemKind.Separator},
-      ...inactive(catalog()).map(name=>({label:'$(lock) '+name,description:'Paid plan',detail:'Not offered by the current CLI session.'})),
-      {label:'Account',kind:vscode.QuickPickItemKind.Separator},
+    const previews=inactive(catalog());
+    if(previews.length)rows.push({label:'Paid plan · Google AI Pro / Ultra',kind:vscode.QuickPickItemKind.Separator},
+      ...previews.map(name=>({label:'$(lock) '+name,description:'Paid plan',detail:'Not offered by the current CLI session. View Google AI plans ↗',action:'plans'})));
+    rows.push({label:'Account',kind:vscode.QuickPickItemKind.Separator},
       {label:'$(graph) View Usage',action:'usage'},{label:'$(refresh) Refresh Models',action:'refreshModels'},
       {label:'$(add) Manage Models…',description:'VS Code',action:'manageModels'});
     const choice=await ui.showQuickPick(rows,{title:catalog.tier()||'Antigravity · Models',placeHolder:'Select an available model in Antigravity Chat. Locked entries are for reference only.'});

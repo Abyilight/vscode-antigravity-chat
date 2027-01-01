@@ -122,6 +122,13 @@ function activate(ctx) {
     }
   }));
   async function run(resource,req,stream,token,inputState) {
+    // A third-party row in VS Code's picker can be selected. Stop here,
+    // before changing session history, reading attachments or connecting.
+    if(controls.isPlanPreview(req.model?.id)){
+      log('Paid plan preview: blocked locally before dispatch');
+      controls.showPlanPreview(stream);
+      return {};
+    }
     const s=sessions.get(chatResource(resource)?.toString());
     if(!s){stream.markdown('Please start a new Antigravity session in the Chat picker.');return {};}
     if(s.busy){stream.markdown('Antigravity is still processing the previous request.');return {};}

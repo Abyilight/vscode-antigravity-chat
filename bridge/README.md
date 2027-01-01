@@ -2,13 +2,21 @@
 
 這個非官方本機擴充以 Google Antigravity CLI 的 ACP 連線，在 VS Code 內建 Chat 提供 Antigravity。測試環境為 Windows、VS Code 1.151.1、Antigravity CLI 1.6.7。VS Code 的 chatSessionsProvider、chatParticipantAdditions、chatContextProvider 仍屬實驗性 API，更新後可能需要調整。
 
+## 直接查看付費模型
+
+點聊天輸入框下方的模型名稱，在 **Antigravity** 分頁就能看到可用模型和帶鎖的 **Paid plan** 項目。點付費列右邊的 **›** 可看適用方案和 Google 連結，按 Esc 保留原選擇。直接點整列會切到預覽，按傳送只會在本機顯示提示。點 **Choose an available model** 再切回可用模型。
+
+v0.6.0 參照 [Google 方案表](https://antigravity.google/docs/models/) 和 Antigravity 桌面版列出 Gemini Carbon、Gemini Neon、Claude Opus 5.5 與 Claude Sonnet 5.5。Google AI Pro 的兩款 Claude 需要正式付費訂閱。CLI 只回傳目前帳號可用的模型，預覽清單隨擴充套件版本更新。
+
+升級後選 **Models & Usage → Refresh Models**。CLI 確認可用的項目會替換同名預覽，提供實際支援的選項。請選擇已解鎖的模型再傳送。
+
 ## 在模型選單新增模型
 
 1. 在 Antigravity 對話點選目前的模型名稱，例如 Gemini Hydrogen。
 2. 按彈出選單頂端 **Antigravity 右側的「＋」**，開啟 VS Code 的 Language Models。
 3. 按 **Add Models** 選擇供應商。新增的模型由 VS Code 管理，能否用於 Antigravity 對話取決於 Google CLI 實際提供的模型。若 Google 方案已變更，可從 Models & Usage 選 Refresh Models。
 
-v0.5.0 沿用原有的聊天記錄。升級後請重新載入視窗，再選一次 Antigravity。如果原本開著的對話沒有更新，請從 Sessions 重新開啟。模型與思考強度可能需要重選。
+v0.6.0 沿用原有的聊天記錄。升級後請重新載入視窗，再選一次 Antigravity。如果原本開著的對話沒有更新，請從 Sessions 重新開啟。模型與思考強度可能需要重選。
 
 VS Code 1.151.1 依對話類型控制這顆按鈕。此版使用不含主機位址的 `remote-antigravity.acp` 對話識別碼，仍在本機執行 agy.exe，不會建立遠端主機連線。這項相容做法依賴 VS Code 目前的內部行為。若其他版本未顯示「＋」，按 Ctrl+Shift+P 執行 **Antigravity Chat: Add Models...** 也能開啟同一頁。
 
@@ -16,7 +24,7 @@ VS Code 1.151.1 依對話類型控制這顆按鈕。此版使用不含主機位�
 
 1. 在受信任的本機工作區按 Chat 的「＋」開新對話，再從下方選單選 Antigravity。
 2. 直接點模型名稱可以切換模型或搜尋。點旁邊的 High · 1M 可調整 Thinking Level，右上角的圖釘可以把模型加入 Pinned。固定清單由 VS Code 記在目前的使用者設定檔。兩款 Gemini 的 Low、Medium、High 和 Extra 由 CLI 回報。切換代理後若暫時顯示前一個代理的模型，請在模型清單選一次 Gemini。
-3. 在 Request Review 右邊的儀表圖示 Models & Usage 可以直接點選可用模型、檢視方案、View Usage 和 Refresh Models。Manage Models… 開啟 VS Code 的語言模型管理頁。VS Code 裡加入其他供應商的模型不會改變 Google 方案。也可從 Ctrl+Shift+P 搜尋 Antigravity Chat。開啟 Antigravity 時會透過專用目錄的空白 ACP 工作階段查詢模型。只有經 CLI 確認可用的模型可送出訊息。付費參考項 Carbon、Neon、Claude Opus 5.5、Claude Sonnet 5.5 取自本機桌面版截圖。它們不會出現在一般模型選單，除非 CLI 實際開放使用。升級方案後可按 Refresh Models 重新查詢。
+3. 在 Request Review 右邊的儀表圖示 Models & Usage 可以直接點選可用模型、檢視 Google 方案、View Usage 和 Refresh Models。Manage Models… 開啟 VS Code 的語言模型管理頁。VS Code 裡加入其他供應商的模型不會改變 Google 方案。也可從 Ctrl+Shift+P 搜尋 Antigravity Chat。開啟 Antigravity 時會透過專用目錄的空白 ACP 工作階段查詢模型。只有經 CLI 確認可用的模型可送出訊息。
 4. 兩款 Gemini 都回報 1,048,576 tokens，擴充套件會隨 usage_update 更新容量，沒有另行截斷對話。這個 CLI 版本未提供手動切換容量。View Usage 顯示帳號剩餘配額、重置時間和這段對話最近回報的上下文用量。對話用量在目前視窗收到回覆後才有資料。VS Code 的上下文指示器採計 CLI 回報的合計值，無法分出輸入與輸出明細。
 
 ## 工作方式和權限
